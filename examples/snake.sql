@@ -4,7 +4,9 @@
 -- Author: AkaneDev
 -- ====================================================
 
--- FRAMEBUFFER: 32x32 monochrome screen
+UPDATE engine_settings SET fps = 10;
+
+-- FRAMEBUFFER: 32x32 screen
 CREATE TABLE IF NOT EXISTS framebuffer(
     x INT,
     y INT,
@@ -123,12 +125,12 @@ AND NOT EXISTS (SELECT 1 FROM snake WHERE snake.x = fx AND snake.y = fy);
 UPDATE framebuffer SET pixel=0;
 
 UPDATE framebuffer
-SET pixel=1
+SET pixel=28
 WHERE EXISTS(SELECT 1 FROM snake s WHERE s.x=framebuffer.x AND s.y=framebuffer.y);
 
 -- --------------------
 -- DRAW FOOD
 -- --------------------
 UPDATE framebuffer
-SET pixel=1
+SET pixel=224
 WHERE EXISTS(SELECT 1 FROM food f WHERE f.x=framebuffer.x AND f.y=framebuffer.y);

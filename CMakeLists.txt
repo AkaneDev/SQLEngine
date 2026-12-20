@@ -10,7 +10,8 @@ set(CMAKE_CXX_EXTENSIONS OFF)
 file(GLOB SRC_FILES "src/*.cpp")
 
 # Create the executable
-add_executable(sqlEngine ${SRC_FILES})
+add_executable(sqlEngine ${SRC_FILES}
+        src/sqlEngine.cpp)
 
 # Include directories
 target_include_directories(sqlEngine PRIVATE include)

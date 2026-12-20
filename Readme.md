@@ -1,6 +1,6 @@
 # SQL Game Engine
 A game engine written in CPP with the game scripts written in SQL
-The game screen is a simple 32 by 32 monochrome screen in a database table (working on color)
+The game screen is a simple 32 by 32 RGB332 screen in a database table
 The game data is saved to {GameName}.db, along with screendata
 
 [![CMake Build & Release](https://github.com/AkaneDev/SQLEngine/actions/workflows/cmake-multi-platform.yml/badge.svg)](https://github.com/AkaneDev/SQLEngine/actions/workflows/cmake-multi-platform.yml)
@@ -15,7 +15,7 @@ the game scripts are just plain .sql files
 
 ### Framebuffer
 - **Table:** `framebuffer(x INT, y INT, pixel TINYINT)`
-- **Purpose:** Stores the monochrome screen state.
+- **Purpose:** Stores the RGB332 screen state.
 - **Pixel values:** `0` = off, `1` = on.
 - **Example usage in SQL:**
 ```sql

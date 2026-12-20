@@ -59,6 +59,34 @@ void fetchFramebuffer(sqlite3* db, std::vector<std::vector<int>>& screen) {
     sqlite3_finalize(stmt);
 }
 
+int getTargetFPS(sqlite3* db)
+{
+    sqlite3_stmt* stmt = nullptr;
+
+    if (sqlite3_prepare_v2(
+        db,
+        "SELECT fps FROM engine_settings WHERE id = 1;",
+        -1, &stmt, nullptr
+    ) != SQLITE_OK) {
+        return 10;
+    }
+
+    int fps = 10;
+
+    if (sqlite3_step(stmt) == SQLITE_ROW) {
+        fps = sqlite3_column_int(stmt, 0);
+    }
+
+    sqlite3_finalize(stmt);
+
+    // 0 = uncapped
+    // Maximum 1000 FPS
+    if (fps < 0) fps = 10;
+    if (fps > 1000) fps = 1000;
+
+    return fps;
+}
+
 int main(int argc, char* argv[]) {
     if (argc < 3) {
         std::cerr << "Usage: " << argv[0] << " <sql_file> <db_file>\n";
@@ -86,6 +114,19 @@ int main(int argc, char* argv[]) {
         sqlite3_free(errMsg);
     }
 
+    if (sqlite3_exec(db,
+    "CREATE TABLE IF NOT EXISTS engine_settings("
+    "id INTEGER PRIMARY KEY CHECK(id = 1),"
+    "fps INTEGER NOT NULL DEFAULT 10"
+    ");"
+    "INSERT OR IGNORE INTO engine_settings(id, fps) VALUES(1, 10);",
+    nullptr, nullptr, &errMsg) != SQLITE_OK) {
+        std::cerr << "SQL error: " << errMsg << "\n";
+        sqlite3_free(errMsg);
+    }
+
+
+
     // Initialize SDL
     if (SDL_Init(SDL_INIT_VIDEO) != 0) {
         std::cerr << "SDL_Init Error: " << SDL_GetError() << "\n";
@@ -106,6 +147,7 @@ int main(int argc, char* argv[]) {
     SDL_Event event;
 
     while (running) {
+        auto frameStart = std::chrono::steady_clock::now();
         // Clear input events at start of tick
         if (sqlite3_exec(db, "DELETE FROM input_events;", nullptr, nullptr, &errMsg) != SQLITE_OK) {
             std::cerr << "SQL error: " << errMsg << "\n";
@@ -171,7 +213,16 @@ int main(int argc, char* argv[]) {
 
         SDL_RenderPresent(renderer);
 
-        std::this_thread::sleep_for(std::chrono::milliseconds(100)); // ~10 FPS
+        int targetFPS = getTargetFPS(db);
+
+        if (targetFPS > 0)
+        {
+            auto frameDuration = std::chrono::microseconds(
+                1000000 / targetFPS
+            );
+
+            std::this_thread::sleep_until(frameStart + frameDuration);
+        }
     }
 
     SDL_DestroyRenderer(renderer);
